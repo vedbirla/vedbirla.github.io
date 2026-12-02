@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { site } from '../data/site';
+---
+<Base title="Tutoring" description="Math, physics, and test-prep tutoring from a Berkeley physics student.">
+  <header class="page-head">
+    <span class="eyebrow">§ tutoring</span>
+    <h1>Tutoring</h1>
+    <p class="lede">I've tutored math and physics since 2021, for students from elementary school through college, plus SAT/ACT prep and college application advising.</p>
+  </header>
+
+  <section class="grid">
+    <Card eyebrow="subject" title="Math" text="Elementary school through college-level math." />
+    <Card eyebrow="subject" title="Physics" text="High school and college physics, conceptual and problem-solving." />
+    <Card eyebrow="prep" title="SAT/ACT and college apps" text="Test strategy, practice, and help with applications." />
+  </section>
+
+  <section>
+    <h2>Logistics</h2>
+    <p class="todo">TODO: in person (where?) or remote, rates or "contact for rates", availability, ages you prefer.</p>
+    <a class="btn primary" href={`mailto:${site.email}?subject=Tutoring`}>Get in touch</a>
+  </section>
+</Base>

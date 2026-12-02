@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import TagFilter from '../components/TagFilter.astro';
+import { pages } from '../data/site';
+import { getSidequests, uniqueTags, monthYear } from '../utils/helpers';
+
+const quests = await getSidequests();
+---
+<Base title={pages.sidequests.title}>
+  <header class="page-head">
+    <span class="eyebrow">§ sidequests</span>
+    <h1>{pages.sidequests.title}</h1>
+    <p class="lede" set:html={pages.sidequests.intro} />
+  </header>
+
+  {quests.length === 0 ? (
+    <div class="empty">
+      <p>🎒 More quests loading…</p>
+      <p>Check back soon for hikes, travel, and other adventures.</p>
+    </div>
+  ) : (
+    <>
+      <TagFilter tags={uniqueTags(quests)} />
+      <div class="grid">
+        {quests.map((q) => (
+          <Card
+            eyebrow={`${q.data.place} · ${monthYear(q.data.date)}`}
+            title={q.data.title}
+            text={q.data.caption}
+            image={q.data.cover}
+            imageAlt={q.data.coverAlt ?? q.data.title}
+            tags={q.data.tags}
+          >
+            {q.data.coords && <p class="coords">{q.data.coords}</p>}
+          </Card>
+        ))}
+      </div>
+    </>
+  )}
+</Base>
+
+<style>
+  .coords { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); margin: 0.75rem 0 0; }
+</style>

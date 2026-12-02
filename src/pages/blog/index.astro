@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { pages } from '../../data/site';
+import { getPosts, uniqueTags, fullDate, readingTime } from '../../utils/helpers';
+
+const posts = await getPosts();
+---
+<Base title={pages.blog.title}>
+  <header class="page-head">
+    <span class="eyebrow">§ blog</span>
+    <h1>{pages.blog.title}</h1>
+    <p class="lede" set:html={pages.blog.intro} />
+  </header>
+
+  {posts.length === 0 ? (
+    <div class="empty"><p>✍️ First post coming soon.</p></div>
+  ) : (
+    <>
+      <TagFilter tags={uniqueTags(posts)} />
+      <div class="rows">
+        {posts.map((p) => (
+          <EntryRow
+            href={`/blog/${p.id}`}
+            date={fullDate(p.data.date)}
+            title={p.data.title}
+            meta={readingTime(p.body)}
+            summary={p.data.description}
+            tags={p.data.tags}
+          />
+        ))}
+      </div>
+    </>
+  )}
+</Base>

@@ -1,0 +1,57 @@
+---
+import Base from './Base.astro';
+import Pager from '../components/Pager.astro';
+import { dateRange, type Work } from '../utils/helpers';
+
+type Link = { href: string; title: string } | undefined;
+interface Props {
+  entry: Work;
+  section: string;
+  backHref: string;
+  newer?: Link;
+  older?: Link;
+}
+const { entry, section, backHref, newer, older } = Astro.props;
+const d = entry.data;
+---
+<Base title={d.title} description={d.summary}>
+  <article>
+    <header class="page-head">
+      <a href={backHref} class="eyebrow">← {section}</a>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.org}</p>
+      <span class="eyebrow">{dateRange(d.start, d.end)}{d.location && ` · ${d.location}`}</span>
+    </header>
+
+    <div class="layout">
+      <div class="prose"><slot /></div>
+
+      <aside class="card side">
+        {d.role && (<><span class="eyebrow">role</span><p>{d.role}</p></>)}
+        {d.people.length > 0 && (<><span class="eyebrow">with</span><p>{d.people.join(', ')}</p></>)}
+        {d.tags.length > 0 && (
+          <>
+            <span class="eyebrow">tags</span>
+            <ul class="tags">{d.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+          </>
+        )}
+        {d.links.length > 0 && (
+          <>
+            <span class="eyebrow links-label">links</span>
+            <ul class="links">{d.links.map((l) => <li><a href={l.href}>{l.label} ↗</a></li>)}</ul>
+          </>
+        )}
+      </aside>
+    </div>
+
+    <Pager newer={newer} older={older} />
+  </article>
+</Base>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 3rem; align-items: start; }
+  .side p { margin-bottom: 1rem; }
+  .links-label { margin-top: 1rem; }
+  .links { list-style: none; padding: 0; margin: 0; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+</style>

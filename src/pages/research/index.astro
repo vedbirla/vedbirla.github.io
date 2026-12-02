@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { pages } from '../../data/site';
+import { getWork, dateRange } from '../../utils/helpers';
+
+const entries = await getWork('research');
+---
+<Base title={pages.research.title}>
+  <header class="page-head">
+    <span class="eyebrow">§ research</span>
+    <h1>{pages.research.title}</h1>
+    <p class="lede" set:html={pages.research.intro} />
+  </header>
+  <div class="rows">
+    {entries.map((e) => (
+      <EntryRow
+        href={`/research/${e.id}`}
+        date={dateRange(e.data.start, e.data.end)}
+        title={e.data.title}
+        meta={[e.data.org, e.data.role].filter(Boolean).join(' · ')}
+        summary={e.data.summary}
+        tags={e.data.tags}
+      />
+    ))}
+  </div>
+</Base>

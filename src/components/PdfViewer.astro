@@ -1,0 +1,64 @@
+---
+// Reusable PDF viewer built on Mozilla's PDF.js viewer (served from public/pdfjs/).
+// Gives the full PDF toolbar (zoom, search, page nav, print, download, thumbnails)
+// and works the same on desktop and mobile.
+// Usage: <PdfViewer src="/files/resume.pdf" title="Resume" />
+interface Props {
+  src: string;            // path to a PDF in public/, e.g. "/files/resume.pdf" (must be on this site)
+  title: string;          // accessible name for the viewer
+  height?: string;        // any CSS height, default fills most of the screen
+  zoom?: string;          // initial zoom: "page-width", "page-fit", "auto", or a percent like "100"
+  downloadName?: string;  // filename used by the Download button
+}
+
+const { src, title, height = '85dvh', zoom = 'page-width', downloadName } = Astro.props;
+const filename = downloadName ?? src.split('/').pop();
+const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(src)}#zoom=${zoom}&pagemode=none`;
+---
+
+<figure class="pdf">
+  <div class="bar">
+    <span class="eyebrow">{filename}</span>
+    <div class="actions">
+      <a class="btn" href={src} target="_blank" rel="noopener">Open ↗</a>
+      <a class="btn" href={src} download={filename}>Download ↓</a>
+    </div>
+  </div>
+
+  <iframe src={viewerUrl} title={title} style={`height: ${height}`} loading="lazy" allowfullscreen></iframe>
+</figure>
+
+<style>
+  .pdf {
+    margin: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .bar .eyebrow {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    min-height: 420px;
+    border: 0;
+  }
+</style>

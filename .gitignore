@@ -27,8 +27,9 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-# remove Agents
+# remove notes
 AGENTS.md
+handoff.md
 
 # editor config
 .vscode

@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { pages, projectGroups } from '../../data/site';
+import { getWork, dateRange } from '../../utils/helpers';
+
+const entries = await getWork('projects');
+const groups = projectGroups.map((name) => ({ name, items: entries.filter((e) => e.data.group === name) }));
+const other = entries.filter((e) => !projectGroups.includes(e.data.group ?? ''));
+if (other.length) groups.push({ name: 'Other', items: other });
+---
+<Base title={pages.projects.title}>
+  <header class="page-head">
+    <span class="eyebrow">§ projects</span>
+    <h1>{pages.projects.title}</h1>
+    <p class="lede" set:html={pages.projects.intro} />
+  </header>
+  {groups.filter((g) => g.items.length > 0).map((g) => (
+    <section>
+      <h2>{g.name}</h2>
+      <div class="rows">
+        {g.items.map((e) => (
+          <EntryRow
+            href={`/projects/${e.id}`}
+            date={dateRange(e.data.start, e.data.end)}
+            title={e.data.title}
+            meta={[e.data.org, e.data.role].filter(Boolean).join(' · ')}
+            summary={e.data.summary}
+            tags={e.data.tags}
+            cover={e.data.cover}
+          />
+        ))}
+      </div>
+    </section>
+  ))}
+</Base>

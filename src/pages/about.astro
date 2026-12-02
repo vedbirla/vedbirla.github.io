@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { about } from '../data/site';
+---
+<Base title="About">
+  <header class="page-head">
+    <span class="eyebrow">§ about</span>
+    <h1>About me</h1>
+    <div class="bio">{about.bio.map((p) => <p set:html={p} />)}</div>
+  </header>
+
+  <section>
+    <h2>Education</h2>
+    <ol class="timeline">
+      {about.education.map((e) => (
+        <li>
+          <span class="eyebrow">{e.when}</span>
+          <h3>{e.name}</h3>
+          {e.detail && <p class="detail">{e.detail}</p>}
+          {e.notes.length > 0 && <ul>{e.notes.map((n) => <li>{n}</li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h2>Leadership and community</h2>
+    <div class="grid">
+      {about.leadership.map((l) => (
+        <Card href={l.href} eyebrow={`${l.role} · ${l.when}`} title={l.name} text={l.text} />
+      ))}
+    </div>
+    {about.alsoNote && <p class="also" set:html={about.alsoNote} />}
+  </section>
+
+  <section class="two-col">
+    <div>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {about.skills.map((s) => (<><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></>))}
+      </dl>
+    </div>
+    <div>
+      <h2>Honors</h2>
+      <ul class="honors">
+        {about.honors.map((h) => <li><strong>{h.name}</strong><span>{h.text}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Outside the lab</h2>
+    <ul class="hobbies">
+      {about.hobbies.map((h) => <li><span aria-hidden="true">{h.emoji}</span> {h.label}</li>)}
+    </ul>
+    <p><a href="/sidequests">See the photo evidence on Sidequests →</a></p>
+  </section>
+</Base>
+
+<style>
+  .bio { max-width: var(--measure); font-size: 1.1rem; }
+  .timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--cyan); }
+  .timeline > li { position: relative; padding: 0 0 2rem 1.75rem; }
+  .timeline > li::before { content: ''; position: absolute; left: -9px; top: 0.25rem; width: 15px; height: 15px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+  .detail { color: var(--ink-soft); margin-bottom: 0.4rem; }
+  .timeline ul { margin: 0; padding-left: 1.1rem; }
+  .also { margin-top: 1.5rem; color: var(--ink-soft); }
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; }
+  .skills dt { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.9rem; }
+  .skills dd { margin: 0.1rem 0 0; }
+  .honors { list-style: none; padding: 0; margin: 0; }
+  .honors li { display: flex; flex-direction: column; padding: 0.8rem 0; border-bottom: 2px dashed var(--line); }
+  .honors span { color: var(--ink-soft); }
+  .hobbies { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .hobbies li { padding: 0.35em 0.9em; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); }
+  .hobbies li:nth-child(odd) { rotate: -1.5deg; }
+  .hobbies li:nth-child(3n) { rotate: 1.5deg; background: var(--sun-soft); }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+</style>

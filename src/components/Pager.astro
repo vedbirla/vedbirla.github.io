@@ -1,0 +1,18 @@
+---
+type Link = { href: string; title: string } | undefined;
+interface Props { newer?: Link; older?: Link; }
+const { newer, older } = Astro.props;
+---
+{(newer || older) && (
+  <nav class="pager" aria-label="More entries">
+    {newer ? <a href={newer.href} class="card"><span class="eyebrow">← newer</span>{newer.title}</a> : <span />}
+    {older ? <a href={older.href} class="card right"><span class="eyebrow">older →</span>{older.title}</a> : <span />}
+  </nav>
+)}
+
+<style>
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; }
+  .card { font-weight: 600; }
+  .right { text-align: right; }
+  @media (max-width: 640px) { .pager { grid-template-columns: 1fr; } .right { text-align: left; } }
+</style>

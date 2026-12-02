@@ -1,0 +1,23 @@
+---
+import { site, socials } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container inner">
+    <p class="hello">Say hi → <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <ul class="links">
+      {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+      <li><a href="/resume">CV</a></li>
+      <li><a href="/tutoring">Tutoring</a></li>
+    </ul>
+    <p class="fine">· Built with Astro ·</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 2px solid var(--ink); background: var(--surface); padding-block: 2.5rem; }
+  .hello { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
+  .links { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+  .links a { color: var(--ink); font-weight: 600; }
+  .fine { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); margin: 0; }
+</style>

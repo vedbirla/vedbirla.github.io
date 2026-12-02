@@ -1,0 +1,42 @@
+---
+interface Props {
+  href: string;
+  date: string;
+  title: string;
+  meta?: string;
+  summary?: string;
+  tags?: string[];
+  cover?: string;
+}
+const { href, date, title, meta, summary, tags = [], cover } = Astro.props;
+---
+<a href={href} class="row" data-tags={tags.join('|')}>
+  <span class="date">{date}</span>
+  {cover && <img class="cover" src={cover} alt={title} />}
+  <div>
+    <h3>{title}</h3>
+    {meta && <p class="meta">{meta}</p>}
+    {summary && <p class="summary">{summary}</p>}
+    {tags.length > 0 && <ul class="tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+  </div>
+  <span class="arrow" aria-hidden="true">→</span>
+</a>
+
+<style>
+  .row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: 1.25rem; padding: 1.25rem 0.75rem; border-top: 2px dashed var(--line); color: inherit; text-decoration: none; transition: background 0.15s; }
+  .row:hover { background: var(--sun-soft); text-decoration: none; }
+  .date { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); padding-top: 0.3rem; }
+  h3 { margin-bottom: 0.2rem; }
+  .meta { color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .summary { margin-bottom: 0.6rem; }
+  .arrow { align-self: center; font-size: 1.3rem; transition: transform 0.15s; }
+  .row:hover .arrow { transform: translateX(4px); }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 0.3rem; } .arrow { display: none; } }
+  .cover {
+  width: 100%;
+  max-width: 180px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 6px;
+  }
+</style>

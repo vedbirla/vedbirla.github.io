@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import Detail from '../../layouts/Details.astro';
+import { getWork, neighbors } from '../../utils/helpers';
+
+export async function getStaticPaths() {
+  const entries = await getWork('research');
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, ...neighbors(entries, i, '/research') },
+  }));
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+---
+<Detail entry={entry} section="research" backHref="/research" newer={newer} older={older}>
+  <Content />
+</Detail>

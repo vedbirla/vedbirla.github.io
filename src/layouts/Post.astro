@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+import Pager from '../components/Pager.astro';
+import { fullDate, readingTime, type Post } from '../utils/helpers';
+
+type Link = { href: string; title: string } | undefined;
+interface Props {
+  post: Post;
+  newer?: Link;
+  older?: Link;
+}
+const { post, newer, older } = Astro.props;
+const { title, description, date, tags } = post.data;
+---
+<Base title={title} description={description}>
+  <article class="post">
+    <header class="page-head">
+      <a href="/blog" class="eyebrow">← blog</a>
+      <h1>{title}</h1>
+      <span class="eyebrow">{fullDate(date)} · {readingTime(post.body)}</span>
+      {tags.length > 0 && <ul class="tags">{tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+    </header>
+    <div class="prose"><slot /></div>
+    <Pager newer={newer} older={older} />
+  </article>
+</Base>
+
+<style>
+  .post { max-width: var(--measure); margin-inline: auto; }
+  .tags { margin-top: 0.75rem; }
+</style>
