@@ -15,7 +15,10 @@ export const site = {
     'Physics and applied math at UC Berkeley. Lattice QCD, tensor networks, and too many hobbies.',
   url: 'https://vedbirla.github.io',
   email: 'vedbirla@gmail.com',
-  cv: '/files/resume.pdf', // lives in public/files/
+  cv: '/files/resume.pdf', // the 1-page resume, linked as "Resume"; lives in public/files/
+  // Optional full CV: linked as "Full CV" on the Resume page ONLY IF this file exists at build time.
+  // Off now (no file). To turn on: copy the PDF to public/files/resume-full.pdf and rebuild. See REMOVING-DOCUMENTS.md.
+  cvFull: '/files/resume-full.pdf',
   photo: '/images/profile.jpeg', // lives in public/images/
 };
 
@@ -31,7 +34,7 @@ export const nav = [
   { label: 'Sidequests', href: '/sidequests' },
   { label: 'Blog', href: '/blog' },
   { label: 'About', href: '/about' },
-  { label: 'CV', href: '/resume' },
+  { label: 'Resume', href: '/resume' },
 ];
 
 /* ───────── Home ───────── */
@@ -44,18 +47,19 @@ export const hero = {
     'I work on <span class="highlight">lattice QCD</span> and <span class="highlight">tensor-network simulations</span>, and I\'m helping build a quantum gyroscope meant to fly on a CubeSat. When I\'m not doing that, I\'m probably dancing, climbing, or off on a sidequest.',
   actions: [
     { label: 'Email me', href: `mailto:${site.email}`, primary: true },
-    { label: 'CV', href: '/resume' },
+    { label: 'Resume', href: '/resume' },
     { label: 'GitHub', href: 'https://github.com/vedbirla' },
   ],
 };
 
 export const now = {
-  updated: 'Oct 2026',
+  updated: 'Dec 2026',
   items: [
     'Tuning SU(3) flavor-symmetric MDWF ensembles on Perlmutter with the CoSMoN collaboration at LBL',
     'Exploring real-time scattering estimators on Ising spin chains with the Berkeley Lattice QCD group',
     "Building an NV-diamond quantum gyroscope for STAC's QubeSAT",
     "Leading STAC's ideation team on what we build next",
+    'Graduating May 2027 and looking for research / R&D roles in physics, starting summer or fall 2027',
   ],
 };
 
@@ -93,7 +97,7 @@ export const about = {
   // Each string is a paragraph. HTML ok.
   bio: [
     "I'm a fourth-year at UC Berkeley studying physics and applied math. These days that mostly means lattice QCD and tensor-network methods: big simulations of very small things.",
-    "I've always been the student who gets stuck on the one step a lecture skipped. That habit has sent me down a lot of rabbit holes, from reading ahead into the complex plane in high school to <span class=\"todo\">Lie groups, quasicrystals, and quantum error correction (still accurate? what are you reading now?)</span>.",
+    "I've always been the student who gets stuck on the one step a lecture skipped. That habit has sent me down a lot of rabbit holes, from reading ahead into the complex plane in high school to trying to learn QCD early on in my college career.",
     'Outside of physics I dance with AFX, climb, play guitar, and go on as many sidequests as my schedule allows.',
   ],
 
@@ -103,7 +107,7 @@ export const about = {
       when: '2023 – May 2027',
       detail: 'B.A. Physics and B.A. Applied Mathematics · Undergraduate scholarship recipient',
       notes: [
-        'Coursework: quantum mechanics, electromagnetism, statistical mechanics, solid state physics, group theory, abstract linear algebra, probability theory, data structures',
+        'Coursework: quantum mechanics, electromagnetism, statistical mechanics, solid state physics, group theory, abstract linear algebra, probability theory, data structures, instrumental laboratory',
         'Society of Physics Students, AFX Dance',
       ],
     },
@@ -136,7 +140,7 @@ export const about = {
       name: 'STAC Ideation Team',
       role: 'Project lead',
       when: 'Aug 2026 – now',
-      text: "Scoping Space Technologies at Cal's next big engineering project, from idea through design, funding, and partnering with space tech companies.",
+      text: "Scoping Space Technology at Cal's next big engineering project, from idea through design, funding, and partnering with space tech companies.",
     },
     {
       name: 'ECDE Foundation',
@@ -147,7 +151,7 @@ export const about = {
     {
       name: 'Stanford Blood Center drive',
       role: 'Organizer',
-      when: 'TODO: year',
+      when: '2023',
       text: 'Organized, fundraised for, and ran a blood drive during a regional blood shortage.',
     },
     {
@@ -166,8 +170,8 @@ export const about = {
   skills: [
     { group: 'Languages', items: ['Python (NumPy, SciPy, pandas)', 'Julia', 'C++', 'Java', 'JavaScript', 'Bash', 'HTML/CSS'] },
     { group: 'Physics and math', items: ['ITensor / ITensorMPS', 'DMRG, TEBD, TDVP', 'QuantumClifford', 'Mathematica', 'MATLAB', 'LaTeX'] },
-    { group: 'Engineering', items: ['SolidWorks', 'Fusion 360', 'Arduino', 'Raspberry Pi', 'Oscilloscopes', 'Soldering and machining'] },
-    { group: 'Dev and infra', items: ['Linux', 'Git', 'Docker', 'Ansible', 'PostgreSQL', 'HPC (Perlmutter)'] },
+    { group: 'Engineering', items: ['SolidWorks', 'Fusion 360', 'Arduino', 'Raspberry Pi', 'Oscilloscopes', 'Multimeters', 'Soldering and machining'] },
+    { group: 'Dev and infra', items: ['Linux', 'Git', 'Docker', 'Ansible', 'PostgreSQL', 'HPC (Perlmutter)', 'Astro'] },
     { group: 'Spoken', items: ['English', 'Hindi', 'French'] },
   ],
 

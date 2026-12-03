@@ -7,13 +7,18 @@ interface Props {
   summary?: string;
   tags?: string[];
   cover?: string;
+  coverAlt?: string;
 }
-const { href, date, title, meta, summary, tags = [], cover } = Astro.props;
+import { publicFileExists } from '../utils/helpers';
+const { href, date, title, meta, summary, tags = [], cover: coverPath, coverAlt = '' } = Astro.props;
+const cover = coverPath && publicFileExists(coverPath) ? coverPath : undefined; // missing image -> row without cover
 ---
-<a href={href} class="row" data-tags={tags.join('|')}>
-  <span class="date">{date}</span>
-  {cover && <img class="cover" src={cover} alt={title} />}
-  <div>
+<a href={href} class:list={['row', { 'has-cover': cover }]} data-tags={tags.join('|')}>
+  <div class="when">
+    <span class="date">{date}</span>
+    {cover && <img class="cover" src={cover} alt={coverAlt} loading="lazy" decoding="async" />}
+  </div>
+  <div class="body">
     <h3>{title}</h3>
     {meta && <p class="meta">{meta}</p>}
     {summary && <p class="summary">{summary}</p>}
@@ -25,18 +30,18 @@ const { href, date, title, meta, summary, tags = [], cover } = Astro.props;
 <style>
   .row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: 1.25rem; padding: 1.25rem 0.75rem; border-top: 2px dashed var(--line); color: inherit; text-decoration: none; transition: background 0.15s; }
   .row:hover { background: var(--sun-soft); text-decoration: none; }
+  .when { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
   .date { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); padding-top: 0.3rem; }
   h3 { margin-bottom: 0.2rem; }
   .meta { color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 0.4rem; }
   .summary { margin-bottom: 0.6rem; }
+  .cover { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 2px solid var(--ink); border-radius: var(--radius-sm); }
   .arrow { align-self: center; font-size: 1.3rem; transition: transform 0.15s; }
   .row:hover .arrow { transform: translateX(4px); }
-  @media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 0.3rem; } .arrow { display: none; } }
-  .cover {
-  width: 100%;
-  max-width: 180px;
-  height: 110px;
-  object-fit: cover;
-  border-radius: 6px;
+  @media (max-width: 640px) {
+    .row { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+    .arrow { display: none; }
+    .when { order: -1; flex-direction: column-reverse; gap: 0.3rem; }
+    .cover { max-width: 100%; aspect-ratio: 16 / 9; margin-bottom: 0.3rem; }
   }
 </style>

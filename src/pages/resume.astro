@@ -2,13 +2,18 @@
 import Base from '../layouts/Base.astro';
 import PdfViewer from '../components/PdfViewer.astro';
 import { site } from '../data/site';
+import { publicFileExists } from '../utils/helpers';
+
+// Full CV is linked only if public/files/resume-full.pdf exists at build time (see REMOVING-DOCUMENTS.md).
+const fullCv = publicFileExists(site.cvFull);
 ---
 
 <Base title="Resume" description="Resume of Vedant Birla.">
   <header class="page-head">
     <span class="eyebrow">§ resume</span>
     <h1>Resume</h1>
+    {fullCv && <p><a href={site.cvFull} download="Vedant-Birla-full-CV.pdf">Full CV (PDF) ↓</a></p>}
   </header>
 
-  <PdfViewer src={site.cv} title="Vedant Birla — Resume" downloadName="Vedant-Birla-Resume.pdf" />
+  <PdfViewer src={site.cv} title="Vedant Birla — Resume" downloadName="Vedant-Birla-resume.pdf" />
 </Base>

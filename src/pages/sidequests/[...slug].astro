@@ -1,0 +1,78 @@
+---
+// One route file for /sidequests (index) and /sidequests/<name>/. Both exist only while there is at least one
+// published (non-draft) sidequest: with none, getStaticPaths returns [] and no sidequest page is built at all.
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import Pager from '../../components/Pager.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { pages } from '../../data/site';
+import { getSidequests, neighbors, uniqueTags, monthYear } from '../../utils/helpers';
+
+export async function getStaticPaths() {
+  const quests = await getSidequests();
+  if (quests.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { quests } }, // /sidequests
+    ...quests.map((quest, i) => ({
+      params: { slug: quest.id },
+      props: { quests, quest, ...neighbors(quests, i, '/sidequests') },
+    })),
+  ];
+}
+
+const { quests, quest, newer, older } = Astro.props;
+const Content = quest ? (await render(quest)).Content : undefined;
+---
+{quest && Content ? (
+  <Base title={quest.data.title} description={quest.data.caption} type="article">
+    <article class="quest">
+      <header class="page-head">
+        <a href="/sidequests" class="eyebrow">← sidequests</a>
+        <h1>{quest.data.title}</h1>
+        <span class="eyebrow">{quest.data.place} · {monthYear(quest.data.date)}</span>
+        {quest.data.coords && <p class="coords">{quest.data.coords}</p>}
+        {quest.data.tags.length > 0 && <ul class="tags">{quest.data.tags.map((t) => <li class="tag">{t}</li>)}</ul>}
+      </header>
+      {quest.data.cover && (
+        <Image class="cover" src={quest.data.cover} alt={quest.data.coverAlt ?? quest.data.title} width={1200} />
+      )}
+      <div class="prose"><Content /></div>
+      <Pager newer={newer} older={older} />
+    </article>
+  </Base>
+) : (
+  <Base title={pages.sidequests.title} description={pages.sidequests.intro}>
+    <header class="page-head">
+      <span class="eyebrow">§ sidequests</span>
+      <h1>{pages.sidequests.title}</h1>
+      <p class="lede" set:html={pages.sidequests.intro} />
+    </header>
+
+    <TagFilter tags={uniqueTags(quests)} />
+    <div class="grid">
+      {quests.map((q) => (
+        <Card
+          href={`/sidequests/${q.id}/`}
+          eyebrow={`${q.data.place} · ${monthYear(q.data.date)}`}
+          title={q.data.title}
+          text={q.data.caption}
+          image={q.data.cover}
+          imageAlt={q.data.coverAlt ?? q.data.title}
+          tags={q.data.tags}
+        >
+          {q.data.coords && <p class="coords">{q.data.coords}</p>}
+        </Card>
+      ))}
+    </div>
+  </Base>
+)}
+
+<style>
+  .quest { max-width: var(--measure); margin-inline: auto; }
+  .quest .tags { margin-top: 0.75rem; }
+  .coords { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); margin: 0.75rem 0 0; }
+  .quest .coords { margin: 0.5rem 0 0; }
+  .quest :global(.cover) { width: 100%; max-height: 460px; object-fit: cover; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 2.5rem; }
+</style>

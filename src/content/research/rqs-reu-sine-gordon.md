@@ -9,12 +9,15 @@ summary: Implemented the sine-Gordon model on a tensor network to study scatteri
 people: [Dr. Zohreh Davoudi, Dr. Joseph Moscoso]
 tags: [tensor networks, ITensor, Julia, field theory]
 links:
-  - { label: Poster, href: /files/rqs-poster.pdf }
+  - { label: Poster, href: /files/rqs-poster.pdf, optional: true }
+figure:
+  image: /images/rqs-poster.png
+  href: /files/rqs-poster.pdf
+  alt: The full research poster on the sine-Gordon scattering project
+  caption: The full poster.
 featured: true
 ---
 
 Over the summer I worked under Dr. Zohreh Davoudi and Dr. Joseph Moscoso, implementing the sine-Gordon model on a tensor network to study scattering processes and energy spectra. I used variational methods (DMRG and TDVP) in Julia's ITensor and ITensorMPS.
 
 I presented the work as a poster at an NSF event at UMD, and also helped the UMD lattice team with on-site organization for the Lattice 2026 international conference.
-
-<!-- TODO: a figure from the poster would look great here. Put it next to this file and use ![alt](./figure.png). -->

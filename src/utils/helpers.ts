@@ -1,4 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { nav } from '../data/site';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 export type Work = CollectionEntry<'research'> | CollectionEntry<'projects'>;
 export type Post = CollectionEntry<'blog'>;
@@ -38,13 +41,28 @@ export async function getWork(kind: 'research' | 'projects'): Promise<Work[]> {
 }
 
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('blog', ({ data }) => visible(data));
+  const posts = (await getCollection('blog', ({ data }) => visible(data))) ?? [];
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
 export async function getSidequests() {
   const quests = await getCollection('sidequests', ({ data }) => visible(data));
   return quests.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+// ---- Sections that only exist while they have content (computed at build time) ----
+// Blog and Sidequests: no published entries -> no nav tab, no index route, no home/about links, no RSS feed.
+// Cached for the build (an empty blog makes Astro print a warning on every getCollection call); not cached in `astro dev`.
+let flagsCache: Promise<{ blog: boolean; sidequests: boolean }> | undefined;
+export function sectionFlags() {
+  const compute = async () => ({ blog: (await getPosts()).length > 0, sidequests: (await getSidequests()).length > 0 });
+  if (import.meta.env.DEV) return compute();
+  return (flagsCache ??= compute());
+}
+
+export async function visibleNav() {
+  const on = await sectionFlags();
+  return nav.filter((n) => !((n.href === '/blog' && !on.blog) || (n.href === '/sidequests' && !on.sidequests)));
 }
 
 export function neighbors<T extends { id: string; data: { title: string } }>(list: T[], i: number, base: string) {
@@ -54,3 +72,29 @@ export function neighbors<T extends { id: string; data: { title: string } }>(lis
 
 export const uniqueTags = (items: { data: { tags: string[] } }[]) =>
   [...new Set(items.flatMap((i) => i.data.tags))].sort();
+
+// ---- Optional files in public/ (checked at build time) ----
+const publicDir = join(process.cwd(), 'public');
+
+// '/files/x.pdf' -> true if public/files/x.pdf exists. External URLs are always "present".
+export function publicFileExists(href: string) {
+  if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) return true;
+  if (!href.startsWith('/')) return false;
+  return existsSync(join(publicDir, href.split(/[?#]/)[0]));
+}
+
+// Links marked `optional: true` are dropped when their file is missing.
+export function visibleLinks(links: { label: string; href: string; optional?: boolean }[]) {
+  return links.filter((l) => !l.optional || publicFileExists(l.href));
+}
+
+// Photos in public/images/<folder>/ (jpg, jpeg, png, webp), natural sort by file name. No folder -> [].
+export function galleryPhotos(folder: string | undefined, title: string) {
+  if (!folder || !/^[\w-]+$/.test(folder)) return [];
+  const dir = join(publicDir, 'images', folder);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+    .map((f, i) => ({ src: `/images/${folder}/${f}`, alt: `${title}, photo ${i + 1}` }));
+}

@@ -30,6 +30,8 @@ pnpm-debug.log*
 # remove notes
 AGENTS.md
 handoff.md
+REMOVING-DOCUMENTS.md
+
 
 # editor config
 .vscode

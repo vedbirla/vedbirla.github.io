@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import { about } from '../data/site';
+import { sectionFlags } from '../utils/helpers';
+const on = await sectionFlags();
 ---
-<Base title="About">
+<Base title="About" description="About Vedant Birla: education, leadership, skills, and life outside the lab.">
   <header class="page-head">
     <span class="eyebrow">§ about</span>
     <h1>About me</h1>
@@ -54,7 +56,7 @@ import { about } from '../data/site';
     <ul class="hobbies">
       {about.hobbies.map((h) => <li><span aria-hidden="true">{h.emoji}</span> {h.label}</li>)}
     </ul>
-    <p><a href="/sidequests">See the photo evidence on Sidequests →</a></p>
+    {on.sidequests && <p><a href="/sidequests">See the photo evidence on Sidequests →</a></p>}
   </section>
 </Base>
 

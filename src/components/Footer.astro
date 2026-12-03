@@ -7,10 +7,10 @@ const year = new Date().getFullYear();
     <p class="hello">Say hi → <a href={`mailto:${site.email}`}>{site.email}</a></p>
     <ul class="links">
       {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
-      <li><a href="/resume">CV</a></li>
+      <li><a href="/resume">Resume</a></li>
       <li><a href="/tutoring">Tutoring</a></li>
     </ul>
-    <p class="fine">· Built with Astro ·</p>
+    <p class="fine">© {year} {site.name} · Built with Astro</p>
   </div>
 </footer>
 

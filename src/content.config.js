@@ -13,11 +13,18 @@ const work = z.object({
   summary: z.string(), // one sentence, shown on cards and list rows
   tags: z.array(z.string()).default([]),
   people: z.array(z.string()).default([]), // supervisors / collaborators
-  links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+  // optional: true -> the link only shows when href is a local file in public/ that exists at build time
+  // (same rule for `cover` and `figure`: nothing renders if the image file is missing)
+  links: z.array(z.object({ label: z.string(), href: z.string(), optional: z.boolean().default(false) })).default([]),
+  // Photo gallery: folder name under public/images/ (e.g. "qubesat"). Files <folder>/<folder>-1.jpg, -2.png ... are found at build time.
+  gallery: z.string().optional(),
+  // Figure shown under the text if `image` exists in public/ at build time; wrapped in a link if `href` exists too.
+  figure: z.object({ image: z.string(), alt: z.string(), href: z.string().optional(), caption: z.string().optional() }).optional(),
   featured: z.boolean().default(false), // show on the home page
   group: z.string().optional(), // projects page section (see projectGroups in site.ts)
   draft: z.boolean().default(false), // drafts show in dev, hidden in the real build
-  cover: z.string().optional(), // cover image
+  cover: z.string().optional(), // cover image in public/, e.g. /images/photo.jpeg
+  coverAlt: z.string().optional(),
 });
 
 const research = defineCollection({

@@ -9,7 +9,7 @@ const groups = projectGroups.map((name) => ({ name, items: entries.filter((e) =>
 const other = entries.filter((e) => !projectGroups.includes(e.data.group ?? ''));
 if (other.length) groups.push({ name: 'Other', items: other });
 ---
-<Base title={pages.projects.title}>
+<Base title={pages.projects.title} description={pages.projects.intro}>
   <header class="page-head">
     <span class="eyebrow">§ projects</span>
     <h1>{pages.projects.title}</h1>
@@ -28,6 +28,7 @@ if (other.length) groups.push({ name: 'Other', items: other });
             summary={e.data.summary}
             tags={e.data.tags}
             cover={e.data.cover}
+            coverAlt={e.data.coverAlt}
           />
         ))}
       </div>

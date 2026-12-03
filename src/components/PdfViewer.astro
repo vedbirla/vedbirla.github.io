@@ -1,14 +1,15 @@
 ---
 // Reusable PDF viewer built on Mozilla's PDF.js viewer (served from public/pdfjs/).
-// Gives the full PDF toolbar (zoom, search, page nav, print, download, thumbnails)
-// and works the same on desktop and mobile.
-// Usage: <PdfViewer src="/files/resume.pdf" title="Resume" />
+// Desktop/tablet: the full PDF toolbar (zoom, search, page nav, print, download, thumbnails),
+// with a loading message until the first page has rendered.
+// Phones: the embedded viewer is too narrow (clipped toolbar), so a plain open/download link is shown instead.
+// Usage: <PdfViewer src="/files/resume.pdf" title="Resume" downloadName="My-Resume.pdf" />
 interface Props {
   src: string;            // path to a PDF in public/, e.g. "/files/resume.pdf" (must be on this site)
   title: string;          // accessible name for the viewer
   height?: string;        // any CSS height, default fills most of the screen
   zoom?: string;          // initial zoom: "page-width", "page-fit", "auto", or a percent like "100"
-  downloadName?: string;  // filename used by the Download button
+  downloadName?: string;  // filename used by the download links and the viewer's Download button
 }
 
 const { src, title, height = '85dvh', zoom = 'page-width', downloadName } = Astro.props;
@@ -16,7 +17,7 @@ const filename = downloadName ?? src.split('/').pop();
 const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(src)}#zoom=${zoom}&pagemode=none`;
 ---
 
-<figure class="pdf">
+<figure class="pdf" data-filename={filename}>
   <div class="bar">
     <span class="eyebrow">{filename}</span>
     <div class="actions">
@@ -25,8 +26,76 @@ const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(src)}#zoom=$
     </div>
   </div>
 
-  <iframe src={viewerUrl} title={title} style={`height: ${height}`} loading="lazy" allowfullscreen></iframe>
+  <div class="viewer">
+    <p class="loading" role="status" hidden>Loading PDF…</p>
+    <!-- src is set by the script below, only on screens wide enough to show the viewer (saves phones a ~4 MB download) -->
+    <iframe data-src={viewerUrl} title={title} style={`height: ${height}`} allowfullscreen></iframe>
+    <noscript><iframe src={viewerUrl} title={title} style={`height: ${height}`} allowfullscreen></iframe></noscript>
+  </div>
+
+  <div class="mobile">
+    <p>The PDF viewer needs a bigger screen. Open the PDF in your browser, or save it to your phone.</p>
+    <div class="actions">
+      <a class="btn primary" href={src} target="_blank" rel="noopener">Open / download PDF ↗</a>
+      <a class="btn" href={src} download={filename}>Download ↓</a>
+    </div>
+  </div>
 </figure>
+
+<script>
+  // Hide the loading message once PDF.js has drawn the first page, and make the
+  // viewer's own Download button save the file under the same name as the links above.
+  document.querySelectorAll<HTMLElement>('figure.pdf').forEach((fig) => {
+    const iframe = fig.querySelector<HTMLIFrameElement>('iframe[data-src]');
+    const loading = fig.querySelector<HTMLElement>('.loading');
+    const filename = fig.dataset.filename;
+    if (!iframe) return;
+    const done = (text?: string) => {
+      if (!loading) return;
+      if (text) loading.textContent = text;
+      else loading.hidden = true;
+    };
+
+    const hook = async () => {
+      try {
+        const app = (iframe.contentWindow as any)?.PDFViewerApplication;
+        if (!app) return false;
+        await app.initializedPromise;
+        const bus = app.eventBus;
+        const rename = () => { if (filename) app._contentDispositionFilename = filename; };
+        bus.on('documentloaded', rename);
+        bus.on('metadataloaded', rename);
+        bus.on('pagerendered', () => done(), { once: true });
+        bus.on('documenterror', () => done('Could not load the PDF. Use the Open or Download buttons above.'));
+        if (app.pdfDocument) rename();
+        if (app.pdfViewer?.getPageView(0)?.renderingState === 3) done(); // already rendered
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    // The iframe's scripts run as a module, so PDFViewerApplication may appear a bit after "load".
+    iframe.addEventListener('load', async () => {
+      if (!iframe.getAttribute('src')) return;
+      for (let i = 0; i < 40; i++) {
+        if (await hook()) return;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      done(); // couldn't reach the viewer; don't leave the message up forever
+    });
+
+    // Only load the viewer where it is shown (not on phones).
+    const wide = window.matchMedia('(min-width: 641px)');
+    const load = () => {
+      if (!wide.matches || iframe.getAttribute('src') || !iframe.dataset.src) return;
+      if (loading) loading.hidden = false;
+      iframe.src = iframe.dataset.src;
+    };
+    load();
+    wide.addEventListener('change', load);
+  });
+</script>
 
 <style>
   .pdf {
@@ -54,11 +123,41 @@ const viewerUrl = `/pdfjs/web/viewer.html?file=${encodeURIComponent(src)}#zoom=$
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    margin: 0;
   }
+  .viewer { position: relative; }
+  .loading {
+    position: absolute;
+    top: 3.5rem;
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background: var(--sun-soft);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.55; } }
+  @media (prefers-reduced-motion: reduce) { .loading { animation: none; } }
   iframe {
     display: block;
     width: 100%;
     min-height: 420px;
     border: 0;
+  }
+  .mobile { display: none; padding: 1.25rem 0.9rem 1.4rem; }
+  .mobile p { color: var(--ink-soft); }
+
+  @media (max-width: 640px) {
+    .viewer { display: none; }
+    .mobile { display: block; }
+    .bar .actions { display: none; } /* the same links are in the panel below */
+    .mobile .actions { flex-wrap: wrap; }
+    .bar .eyebrow { white-space: normal; overflow-wrap: anywhere; }
   }
 </style>

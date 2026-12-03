@@ -13,5 +13,3 @@ tags: [Python, machine learning, hackathon]
 At CalHacks 11.0 I built a prototype productivity application for college students with a Tkinter GUI.
 
 At the CalHacks AI Hackathon I built a prototype machine learning model that analyzes compatibility and transition quality between audio tracks.
-
-<!-- TODO: links to repos or Devpost pages, if they exist. -->

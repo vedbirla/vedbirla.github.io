@@ -12,7 +12,7 @@ interface Props {
 const { post, newer, older } = Astro.props;
 const { title, description, date, tags } = post.data;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} type="article">
   <article class="post">
     <header class="page-head">
       <a href="/blog" class="eyebrow">← blog</a>

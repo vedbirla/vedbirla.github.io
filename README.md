@@ -1,46 +1,33 @@
-# Astro Starter Kit: Basics
+# vedbirla.github.io
+
+Source for Vedant Birla's personal website, live at <https://vedbirla.github.io>: research, projects, sidequests, blog, CV and tutoring info. Built with [Astro](https://astro.build) as a fully static site.
+
+## Run it locally
+
+Needs Node.js 22.23.4 or newer (see `engines` in `package.json`).
 
 ```sh
-npm create astro@latest -- --template basics
+npm ci            # install exact dependency versions from package-lock.json
+npm run dev       # dev server at http://localhost:4321 (drafts are visible here)
+npm run build     # production build into ./dist (drafts are left out)
+npm run preview   # serve ./dist locally to check the build
+npx astro check   # type-check .astro/.ts files
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Where things live
 
-## 🚀 Project Structure
+| What | Where |
+| :--- | :---- |
+| Most page text (hero, Now box, about, nav, socials) | `src/data/site.ts` |
+| Research and project write-ups | `src/content/research/*.md`, `src/content/projects/*.md` |
+| Blog posts | `src/content/blog/*.md` (feed at `/rss.xml`). The Blog tab, page and feed only exist while there is a published post |
+| Sidequests | `src/content/sidequests/<name>/index.md` (+ photos next to it). The tab and page only exist while one is not a draft |
+| Frontmatter fields for all of the above | `src/content.config.js` |
+| Resume PDF, reports/slides/poster, images, PDF.js viewer | `public/files/`, `public/images/`, `public/pdfjs/` (see `REMOVING-DOCUMENTS.md`: delete a file and its link disappears) |
+| Look and feel (colors, fonts) | `src/styles/global.css` |
 
-Inside of your Astro project, you'll see the following folders and files:
+Set `draft: true` in a markdown file's frontmatter to keep it out of the real site while you work on it.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Deploy
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site with the Astro GitHub Action and publishes it to GitHub Pages. The sitemap (`/sitemap-index.xml`) and RSS feed are generated at build time; `site` in `astro.config.mjs` must stay set to the live URL.

@@ -6,7 +6,7 @@ import { getWork, dateRange } from '../../utils/helpers';
 
 const entries = await getWork('research');
 ---
-<Base title={pages.research.title}>
+<Base title={pages.research.title} description={pages.research.intro}>
   <header class="page-head">
     <span class="eyebrow">§ research</span>
     <h1>{pages.research.title}</h1>
@@ -21,6 +21,8 @@ const entries = await getWork('research');
         meta={[e.data.org, e.data.role].filter(Boolean).join(' · ')}
         summary={e.data.summary}
         tags={e.data.tags}
+        cover={e.data.cover}
+        coverAlt={e.data.coverAlt}
       />
     ))}
   </div>

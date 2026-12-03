@@ -2,11 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import { site, hero, now } from '../data/site';
-import { getWork, getPosts, dateRange, fullDate } from '../utils/helpers';
+import { getWork, getPosts, sectionFlags, dateRange, fullDate } from '../utils/helpers';
 
 const work = [...(await getWork('research')), ...(await getWork('projects'))];
 const featured = work.filter((e) => e.data.featured).slice(0, 3);
 const [latestPost] = await getPosts();
+const on = await sectionFlags(); // Blog / Sidequests appear only when they have published entries
 ---
 <Base>
   <section class="hero">
@@ -47,16 +48,20 @@ const [latestPost] = await getPosts();
     <p class="more"><a href="/research">All research →</a> · <a href="/projects">All projects →</a></p>
   </section>
 
-  <section>
-    <span class="eyebrow">§ elsewhere</span>
-    <h2>Off the clock</h2>
-    <div class="grid">
-      {latestPost && (
-        <Card href={`/blog/${latestPost.id}`} eyebrow={`latest post · ${fullDate(latestPost.data.date)}`} title={latestPost.data.title} text={latestPost.data.description} />
-      )}
-      <Card href="/sidequests" eyebrow="sidequests" title="Photo evidence of a life outside physics" text="Hikes, travel, climbing, dance, and whatever else I've wandered into." />
-    </div>
-  </section>
+  {(latestPost || on.sidequests) && (
+    <section>
+      <span class="eyebrow">§ elsewhere</span>
+      <h2>Off the clock</h2>
+      <div class="grid">
+        {latestPost && (
+          <Card href={`/blog/${latestPost.id}`} eyebrow={`latest post · ${fullDate(latestPost.data.date)}`} title={latestPost.data.title} text={latestPost.data.description} />
+        )}
+        {on.sidequests && (
+          <Card href="/sidequests" eyebrow="sidequests" title="Photo evidence of a life outside physics" text="Hikes, travel, climbing, dance, and whatever else I've wandered into." />
+        )}
+      </div>
+    </section>
+  )}
 </Base>
 
 <style>
